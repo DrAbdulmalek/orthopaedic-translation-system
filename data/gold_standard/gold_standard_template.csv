@@ -1,0 +1,6 @@
+pair_key,src_segment_id,tgt_segment_id,gold_type,annotator,notes
+SAMPLE_P0001_S0001,SAMPLE_P0001_S0001,SAMPLE_P0001_S0001,1:1,REVIEWER_1,
+SAMPLE_P0001_S0002,SAMPLE_P0001_S0002,SAMPLE_P0001_S0002,1:1,REVIEWER_1,
+# Fill one row per gold pair; gold_type ∈ {1:1, 1:N, N:1, SRC_ONLY, TGT_ONLY}
+# Target: 300–500 manually verified pairs from one pilot chapter.
+# Measure: Precision / Recall / F1 of the engine vs. this file (see docs/GOLD_STANDARD.md).

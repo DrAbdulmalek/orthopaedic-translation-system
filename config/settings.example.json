@@ -1,0 +1,20 @@
+{
+  "_comment": "Example local settings — copy to settings.json and adjust. All paths are local; no network.",
+  "book_code": "CAMPBELL",
+  "alignment": {
+    "max_join": 3,
+    "floor": 0.18,
+    "skip_cost": 0.35,
+    "low_confidence": 0.45
+  },
+  "semantic_model": "sentence-transformers/LaBSE",
+  "lexicon_csv": "data/private/my_glossary.csv",
+  "exports": {
+    "tmx_min_confidence": 0.75,
+    "include_unaligned": false
+  },
+  "paths": {
+    "books": "data/books",
+    "db": "out/ortho.db"
+  }
+}

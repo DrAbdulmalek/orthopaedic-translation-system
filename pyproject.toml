@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ortho-kts"
+version = "0.1.0"
+description = "Orthopaedic Knowledge & Translation System — منظومة المعرفة والترجمة العظمية (Local-First EN–AR alignment + terminology knowledge base)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "DrAbdulmalek" }]
+keywords = [
+  "orthopaedics", "translation", "alignment", "tmx", "tbx", "xliff",
+  "arabic", "medical", "terminology", "local-first",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Healthcare Industry",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Arabic",
+  "Natural Language :: English",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Topic :: Text Processing :: Linguistic",
+]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["PyMuPDF>=1.24"]
+semantic = ["sentence-transformers>=2.7"]
+excel = ["openpyxl>=3.1"]
+dev = ["pytest>=8.0"]
+all = ["PyMuPDF>=1.24", "sentence-transformers>=2.7", "openpyxl>=3.1", "pytest>=8.0"]
+
+[project.scripts]
+ortho-kts = "ortho_kts.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
