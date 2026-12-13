@@ -176,23 +176,40 @@ def add_term(
 
 
 def set_status(conn: sqlite3.Connection, entity: str, entity_id: int | str, status: str, reviewer: str | None = None) -> None:
-    """Transition an alignment/term/concept to PROVEN / UNPROVEN / BLOCKED
-    and journal the change in ``corrections`` (persistent correction loop)."""
+    """Transition an existing record and journal the decision atomically.
+
+    Invalid entity names and missing record IDs fail closed: no orphan correction
+    entry is written and no success-shaped no-op is reported.
+    """
     if status not in {"PROVEN", "UNPROVEN", "BLOCKED"}:
         raise ValueError(f"illegal status: {status}")
-    table = {"alignment": "alignments", "term": "terms", "concept": "concepts"}[entity]
-    id_col = "alignment_id" if entity == "alignment" else ("concept_id" if entity == "concept" else "term_id")
-    old = conn.execute(f"SELECT status FROM {table} WHERE {id_col} = ?", (entity_id,)).fetchone()
-    conn.execute(
-        f"UPDATE {table} SET status = ?, reviewer = COALESCE(?, reviewer),"
-        f" reviewed_at = datetime('now') WHERE {id_col} = ?",
-        (status, reviewer, entity_id),
-    )
-    conn.execute(
-        "INSERT INTO corrections (entity, entity_id, field, old_value, new_value, reviewer) VALUES (?, ?, ?, ?, ?, ?)",
-        (entity, str(entity_id), "status", old["status"] if old else None, status, reviewer),
-    )
-    conn.commit()
+    targets = {
+        "alignment": ("alignments", "alignment_id"),
+        "term": ("terms", "term_id"),
+        "concept": ("concepts", "concept_id"),
+    }
+    if entity not in targets:
+        raise ValueError(f"illegal entity: {entity}")
+    table, id_col = targets[entity]
+
+    with conn:
+        old = conn.execute(
+            f"SELECT status FROM {table} WHERE {id_col} = ?", (entity_id,)
+        ).fetchone()
+        if old is None:
+            raise ValueError(f"{entity} not found: {entity_id}")
+        updated = conn.execute(
+            f"UPDATE {table} SET status = ?, reviewer = COALESCE(?, reviewer),"
+            f" reviewed_at = datetime('now') WHERE {id_col} = ?",
+            (status, reviewer, entity_id),
+        )
+        if updated.rowcount != 1:
+            raise RuntimeError(f"status update affected {updated.rowcount} rows")
+        conn.execute(
+            "INSERT INTO corrections (entity, entity_id, field, old_value, new_value, reviewer) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (entity, str(entity_id), "status", old["status"], status, reviewer),
+        )
 
 
 def next_concept_id(conn: sqlite3.Connection) -> str:

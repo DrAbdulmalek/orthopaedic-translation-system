@@ -98,3 +98,15 @@ def test_flags(conn):
     add_flag(conn, aid, "LOW_CONFIDENCE", "0.20 < 0.45")
     n = conn.execute("SELECT COUNT(*) c FROM qa_flags WHERE resolved=0").fetchone()["c"]
     assert n == 1
+
+
+def test_set_status_rejects_missing_record_without_journal(conn):
+    with pytest.raises(ValueError, match="alignment not found"):
+        set_status(conn, "alignment", 999999, "PROVEN", reviewer="DR_A")
+    assert conn.execute("SELECT COUNT(*) FROM corrections").fetchone()[0] == 0
+
+
+def test_set_status_rejects_unknown_entity_without_journal(conn):
+    with pytest.raises(ValueError, match="illegal entity"):
+        set_status(conn, "patient", "SYNTHETIC-1", "PROVEN", reviewer="DR_A")
+    assert conn.execute("SELECT COUNT(*) FROM corrections").fetchone()[0] == 0
